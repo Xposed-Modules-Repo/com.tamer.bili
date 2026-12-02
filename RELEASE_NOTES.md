@@ -1,3 +1,12 @@
+## v1.9.12
+
+* **视频内弹幕误伤修复 / In-video danmaku no longer trimmed**: 6.9.0 写点的服务族自判只过了「家族」这道门，没走拦截器入口的同一把尺 `isArmedCall`——viewunite 族的 `ViewProgress`/`AIRelateAsync` 因此绕过「仅 View 武装」的方法门被改写身份，服务端按国内端把弹幕池裁空。现在写点自判与入口判定共用 `isArmedCall`；真机 A/B：旧包评论视频弹幕全灭，本版恢复，原有净化开关不回退。
+  / The write-point self-scope now uses the same `isArmedCall` gate as the interceptor entry; `ViewProgress`/`AIRelateAsync` of the viewunite family are no longer identity-rewritten, so the server stops trimming the danmaku pool. Device A/B: danmaku gone with the old build, back with this one.
+* **评论区 IP 属地全场景复测 / Comment IP location re-verified end-to-end**: 热门/按时间/翻页、楼中楼、动态详情、空间页、冷启动首条视频首屏评论逐项真机复测，IP 属地均正常显示，日志「scoped rewrite armed」与「grpc bin header rewritten」同毫秒配对；REST 读评论列表在 6.9.0 已不存在（列表全走 gRPC），写类接口不在定域改写范围。本环境未复现「偶尔不显示」，残余概率按 README 既有口径归服务端策略。
+  / Verified on device across hot/time sort, pagination, reply threads, dynamic detail, space page and cold-start first comment; arming and rewriting pair in the same millisecond. Comment list reads are gRPC-only on 6.9.0. The reported intermittent absence was not reproducible in this environment; per README it remains a server-policy matter.
+* **首页不自动刷新对齐国内版双层实现 / No auto-refresh now mirrors the domestic two-layer design**: 第一层挂宿主原生 `PegasusAutoRefreshMode`——getter 恒返回 `MODE_USER_CLOSE`、吞掉配置回写（国内 9.22.0 同一机制，国际版 6.9.0 同架构 `ma61`/`ka61`）；第二层保留 `PegasusViewModel` 桥拦截 `FLUSH_ON_BACK_PRESS`/`AUTO_BACK_*`（仅已有内容时，空状态放行以免回收后首屏空白）。真机验收：首页按返回不刷新，下拉/切 tab 照常刷新；本账号服务端未下发自动刷新阈值时第一层处于休眠，实际生效为第二层。
+  / Layer 1 hooks the native mode service to `MODE_USER_CLOSE`; layer 2 keeps the view-model bridge veto for back-press/auto-back flushes with an empty-state guard. Back press no longer reloads the feed; pull-down and tab switches still refresh. When the server sends no auto-refresh thresholds the first layer stays dormant and the veto layer does the work.
+
 ## v1.9.11
 
 * **6.9.0 全量重挂锚 / Re-anchored across 6.9.0**: feed 解析三件套、首页布局与不自动刷新、听完守卫、直播后台门、解码与 fnval 锚点全部按角色/形状重新定位（6.9.0 混淆名整体扁平化，不再认类名），真机验收 feed 刷新/加载更多批批 firing、各改写腿 ok 行齐备。
