@@ -1,3 +1,10 @@
+## v1.9.13
+
+* **进主页底栏不再干等两三秒 / Bottom bar settles with the first screen instead of 2-3 s in**: 底栏删 tab 与 khome 模型发现原先各排一个盲等的一次性定时器（3000ms / 首探 2500ms）——钩子本身在 `onPackageReady` 就装好了，晚的是我们自己排的表；现改为事件驱动，VM 构造返回即同步探一次，未就绪才按 500ms×60 补试。荣耀 6.10.0 实测（基线 1.9.12 八次冷启动 vs 修后 1.9.14 五次）：`filter armed` 由 +2513~2538ms 降至 **+510~517ms**，底栏真正变化由 +3092~7974ms 降至 **+540~581ms**。
+  / The tab-removal and khome legs used to sit on blind one-shot timers (3000 ms / first probe at 2500 ms) although the hooks are installed in `onPackageReady`; both are now event-driven — probe synchronously when the view model constructor returns, retrying every 500 ms up to 30 s only if the list is genuinely unpublished. Measured on the Honor device at host 6.10.0 (eight baseline cold starts on 1.9.12 against five on 1.9.14): arming drops from +2513~2538 ms to **+510~517 ms**, and the bar actually changes from +3092~7974 ms to **+540~581 ms**.
+* **致谢 / Credit**: 感谢 @tale12 提出 [PR #16](https://github.com/mengwuzhuanshou/BiliTamer/pull/16)，指出「晚的不是钩子，是我们自己排的定时器」，其事件化首探、fragment 就绪门、模型字段「不存在 vs 还没填」三处改动全部采纳。因 PR 基线是 v1.9.10 而 `HomeUxHooks` 已在 v1.9.11/12 为 6.9.0 重锚，未合 patch，改按本仓既有写法（`api.postDelayed` + 计数封顶 + 放弃即告警，与 ip/home/dm 三族同一把尺）重新实现。
+  / Thanks to @tale12 for [PR #16](https://github.com/mengwuzhuanshou/BiliTamer/pull/16), which identified that the delay came from our own timers rather than from late hooks; its synchronous first probe, fragment-readiness gate and "field absent vs not yet filled" distinction are all kept. The patch was not merged (its base is v1.9.10 while `HomeUxHooks` was re-anchored for 6.9.0 in v1.9.11/12); it was reimplemented in this repo's existing idiom.
+
 ## v1.9.12
 
 * **视频内弹幕误伤修复 / In-video danmaku no longer trimmed**: 6.9.0 写点的服务族自判只过了「家族」这道门，没走拦截器入口的同一把尺 `isArmedCall`——viewunite 族的 `ViewProgress`/`AIRelateAsync` 因此绕过「仅 View 武装」的方法门被改写身份，服务端按国内端把弹幕池裁空。现在写点自判与入口判定共用 `isArmedCall`；真机 A/B：旧包评论视频弹幕全灭，本版恢复，原有净化开关不回退。
