@@ -1,3 +1,12 @@
+## v1.9.15
+
+* **两个竖屏开关在界面上互斥置灰 / The two portrait switches are now mutually exclusive in the UI**: 「禁止竖屏播放器」开着时，「首页竖屏视频强制竖屏播放」与「竖屏」角标两项置灰不可点（标题变浅灰、开关变灰），关掉前者即恢复。运行时本来就是它让位，界面现在把这件事说出来。
+  / With 「No portrait player」 on, the force-portrait and portrait-badge switches grey out and become unclickable; turning it off restores them. The runtime already let those two lose — the UI now says so.
+* **禁竖屏在 6.10.0 上为何像没生效 / Why 「No portrait player」 looks inert on 6.10.0**: 它没坏——代码自 v1.9.13 未动、分发上它优先于强制竖屏；是这台宿主的服务端一条 `bilibili://story/` 路由都没下发（全量采集日志 0 次改写、39 条探针 0 条 story），首页 6 张卡点进去 6/6 都落横屏详情页、0 次进竖屏播放器。无东西可改，空转无害。
+  / Not broken — unchanged since v1.9.13 and preferred by the dispatch; this host's server simply delivers no `bilibili://story/` routes (zero rewrites in the whole captured log, zero story routes in 39 probes), and all six tapped feed cards landed in the landscape detail page. It has nothing to rewrite, so idling is harmless.
+* **验证状态 / Verified status**: 荣耀 LDY-AN00 / 宿主 6.10.0 真机 A/B：「禁止竖屏播放器」开着时两项 `enabled=false`（截图确认标题浅灰、开关灰），关掉后两项 `enabled=true`；「头像进竖屏模式」按设计独立、未跟着置灰。
+  / Device A/B on the Honor at host 6.10.0: with 「No portrait player」 on both read `enabled=false` (screenshot confirms the greyed title and switch), with it off both read `enabled=true`. 「Avatar opens portrait mode」 stays independent by design.
+
 ## v1.9.14
 
 * **竖屏播放（三项，默认全关）/ Portrait playback (three switches, all off)**: 顶栏头像可改为进宿主的竖屏播放器（而不是「我的」）；首页竖屏稿件可强制走竖屏播放器、横屏稿件一律不动；被改写的卡可补回「竖屏」角标。竖屏判据取封面裁剪段真实宽高，其次播放器宽高，再次 story 标记，判不出来就不改写。
