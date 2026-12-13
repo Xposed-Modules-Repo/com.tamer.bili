@@ -1,3 +1,12 @@
+## v1.9.14
+
+* **竖屏播放（三项，默认全关）/ Portrait playback (three switches, all off)**: 顶栏头像可改为进宿主的竖屏播放器（而不是「我的」）；首页竖屏稿件可强制走竖屏播放器、横屏稿件一律不动；被改写的卡可补回「竖屏」角标。竖屏判据取封面裁剪段真实宽高，其次播放器宽高，再次 story 标记，判不出来就不改写。
+  / The avatar can open the host's story player instead of Mine; portrait feed cards can be forced into it while landscape cards are left alone; rewritten cards can get the "portrait" label back. Portrait is decided from the cover's real crop size, then the player dimensions, then story markers — no verdict means no rewrite.
+* **验证状态 / Verified status**: 6.10.0 上 5 次冷启动实测：判据真正生效的是第 2 级播放器宽高——一批 11 张卡里改写 0~3 张竖屏稿、横屏一律不动；第 1 级封面裁剪段在 39 条探针行上**全部**读不到值，第 4 级 story 标记因宿主把那个图标放在 `goto_icon` 而非 `story_card_icon` 而**结构性打不响**；角标本宿主 `found=false`，如实空转；头像种子实测为「拿第一张 video 卡的 id 合成」那一级。**仍未验**：点头像是否真进竖屏页、能否上下滑，以及合成 id 是否被竖屏页接受。
+  / Five cold starts on 6.10.0 measured the verdict levels: **level 2, the player dimensions, is what actually operates** — of the 11 cards in a batch, 0-3 portrait ones are rewritten while every landscape card is left alone. Level 1 (cover crop) reads nothing on all 39 probe lines, and level 4 (story markers) **cannot fire by construction** because this host carries that icon under `goto_icon` rather than `story_card_icon`. The badge reports `found=false` here and honestly no-ops, and the avatar seed is now measured rather than inferred to come from synthesising the first video card's id. **Still unverified**: whether tapping the avatar really opens the story player and swipes, i.e. whether that synthesised id is accepted.
+* **致谢 / Credit**: 感谢 @1812z 提出 [PR #17](https://github.com/mengwuzhuanshou/BiliTamer/pull/17)，竖屏播放器投递、四级判据与种子桥的思路全部采纳；其「manifest 里没有 exported 通用中转」一条在 6.10.0 上被 `cmd package query-activities` 测伪，投递改为以路由解析为主路、显式组件名为兜底，细节见 PITFALLS #61。
+  / Thanks to @1812z for [PR #17](https://github.com/mengwuzhuanshou/BiliTamer/pull/17); its story-player delivery, four-level verdict and seed bridge are all kept. Its claim that no exported `bilibili://` relay exists was disproved on 6.10.0 by `cmd package query-activities`, so delivery now leads with the route resolver and falls back to the explicit component — see PITFALLS #61.
+
 ## v1.9.13
 
 * **进主页底栏不再干等两三秒 / Bottom bar settles with the first screen instead of 2-3 s in**: 底栏删 tab 与 khome 模型发现原先各排一个盲等的一次性定时器（3000ms / 首探 2500ms）——钩子本身在 `onPackageReady` 就装好了，晚的是我们自己排的表；现改为事件驱动，VM 构造返回即同步探一次，未就绪才按 500ms×60 补试。荣耀 6.10.0 实测（基线 1.9.12 八次冷启动 vs 修后 1.9.14 五次）：`filter armed` 由 +2513~2538ms 降至 **+510~517ms**，底栏真正变化由 +3092~7974ms 降至 **+540~581ms**。
