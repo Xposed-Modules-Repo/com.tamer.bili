@@ -1,3 +1,12 @@
+## v1.9.16
+
+* **底栏隐藏「我的」在 6.10.0 复活 / The Mine-tab hide works again on 6.10.0**: 根因是 R8 把底栏容器 Compose 函数从 `bottomtab` 包挪成了顶层扁平名 `yy40`（签名形状没变），旧代码按类名候选 + 写死「11 参 / List 在 arg1」去认，认不到就整条渲染级隐藏静默不装。现改为按形状匹配（有 List 参 + Composer 参即挂）、钩子内按发现阶段锁定的元素类认列表，并加一次性诊断：挂上但认不出列表时会把参数实类打出来，漂移不再静默。数据层仍保留「我的」pager 页。
+  / Root cause: R8 moved the bottom-tab container composable out of the `bottomtab` package to the flat top-level name `yy40` (same signature shape), and the old code matched it by class-name candidates plus a hardcoded "11 args / List at arg1", so when the name missed the whole render-level leg silently failed to install. It now matches by shape (any method carrying a List param and a Composer param), identifies the list inside the hook by the element class locked during discovery, and logs a one-shot diagnostic with the real argument classes if it ever installs but recognizes nothing — drift is no longer silent. The data layer still keeps the Mine pager page.
+* **头像入口维持深链 / The avatar entry stays on the deep link**: 隐藏后点头像走 `bilibili://user_center/mine`，由 exported、真名的 `IntentHandlerActivity` 接住落到 `GeneralActivity`，页面内容完整（等级/大会员/硬币/动态关注粉丝/会员中心/离线缓存/历史/收藏/创作中心/发布/稿件管理/钱包/设置都在），只没有底栏；这与隐藏前一致，不是本版回归。6.10.0 上原生派发四级全灭，重新锚定混淆类不划算，按用户决定维持深链。
+  / After the hide, tapping the avatar goes through `bilibili://user_center/mine`, caught by the exported, real-named `IntentHandlerActivity` and landed in `GeneralActivity`: content complete (level, premium, coins, dynamics/follows/fans, membership centre, offline cache, history, favourites, creation centre, upload, draft management, wallet, settings) with no bottom bar — the same as before the hide, not a regression of this release. All four native dispatch levels are dead on 6.10.0 and re-anchoring obfuscated classes is not worth it; per the user's decision the deep link stays.
+* **验证状态 / Verified status**: 荣耀 LDY-AN00 / 宿主 6.10.0 真机：日志 `render filter hook ok -> yy40.a(...)` 与 `render hides mine tab (bar 3->2, data keeps 2)`；截图底栏只剩 首页/关注（消息、我的均不可见），首页高亮与 feed 正常，返回干净，无 FATAL/ANR。
+  / On the Honor at host 6.10.0: the log shows `render filter hook ok -> yy40.a(...)` and `render hides mine tab (bar 3->2, data keeps 2)`; the screenshot shows the bar reduced to 首页/关注 (消息 and 我的 both invisible), home highlight and feed normal, clean back navigation, no FATAL/ANR.
+
 ## v1.9.15
 
 * **两个竖屏开关在界面上互斥置灰 / The two portrait switches are now mutually exclusive in the UI**: 「禁止竖屏播放器」开着时，「首页竖屏视频强制竖屏播放」与「竖屏」角标两项置灰不可点（标题变浅灰、开关变灰），关掉前者即恢复。运行时本来就是它让位，界面现在把这件事说出来。
