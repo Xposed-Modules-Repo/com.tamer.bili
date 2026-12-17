@@ -1,3 +1,10 @@
+## v1.9.18
+
+* **头像 →「我的」在 6.10.0 回到 MainActivityV2 分页内 / The avatar now opens Mine inside the MainActivityV2 pager on 6.10.0**: 隐藏「我的」后点头像原先只能落到 `GeneralActivity` 独立壳（下半页入口点不动）；根因是 6.10.0 上四级派发候选全漂。本版重锚宿主的「按路由切底栏页」动作：`qmv0(String,int,LinkedHashMap,boolean,int)`（`PageRouterAction`）经 `HomeFrameViewModel.A0(y47)` 投递，与宿主自己的头像点击逐位一致，切的是 `a350.a` 底栏选中态，底栏画不画「我的」都照切；同时撤回误判的 `cbi1` 候选（实机派发不动页，它只置顶栏 `isClicked`）。这样「我的」页在宿主 pager 里打开，下半区按钮恢复可用。
+  / Tapping the avatar after the Mine-tab hide used to land in the standalone `GeneralActivity` shell whose lower-half entries did not respond, because all four dispatch candidates had drifted on 6.10.0. This release re-anchors the host's own "switch bottom-tab page by route" action: `qmv0(String,int,LinkedHashMap,boolean,int)` (`PageRouterAction`) dispatched through `HomeFrameViewModel.A0(y47)`, matching the host's own avatar click exactly — it flips the `a350.a` bottom-tab selection whether or not the bar draws Mine. The mistaken `cbi1` candidate (it only sets the top-tab `isClicked` flag and never switched pages on device) is removed. Mine now opens inside the host pager and its lower-half entries work again.
+* **验证状态 / Verified status**: 荣耀 LDY-AN00 / 宿主 6.10.0 真机（rmMine=true + rmMsg=true）：点顶栏头像 → 日志 `homeux: avatar -> host route action HomeFrameViewModel.A0(qmv0 "bilibili://user_center/mine?bottom_tab_id=我的Bottom")`，仍停在 `MainActivityV2` 并显示「我的」页（底栏 首页/关注 两格）；点下半区「历史记录」进入 `UserPortraitVertexActivity`，可点。
+  / On the Honor at host 6.10.0 (rmMine=true, rmMsg=true): tapping the avatar logs `homeux: avatar -> host route action HomeFrameViewModel.A0(qmv0 "bilibili://user_center/mine?bottom_tab_id=我的Bottom")`, stays in `MainActivityV2` showing the Mine page (bar has 首页/关注), and tapping 历史记录 in the lower half opens `UserPortraitVertexActivity`.
+
 ## v1.9.16
 
 * **底栏隐藏「我的」在 6.10.0 复活 / The Mine-tab hide works again on 6.10.0**: 根因是 R8 把底栏容器 Compose 函数从 `bottomtab` 包挪成了顶层扁平名 `yy40`（签名形状没变），旧代码按类名候选 + 写死「11 参 / List 在 arg1」去认，认不到就整条渲染级隐藏静默不装。现改为按形状匹配（有 List 参 + Composer 参即挂）、钩子内按发现阶段锁定的元素类认列表，并加一次性诊断：挂上但认不出列表时会把参数实类打出来，漂移不再静默。数据层仍保留「我的」pager 页。
